@@ -1,0 +1,25 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Roboto', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Clases de utilidad */
+.text-montesoft-primary { color: #1e3a8a !important; }
+.text-montesoft-accent { color: #dc2626 !important; }
+.bg-montesoft-primary { background-color: #1e3a8a !important; }
+.bg-montesoft-accent { background-color: #dc2626 !important; }
+
+/* Toast custom */
+.Vue-Toastification__toast--success {
+  background-color: #10b981 !important;
+}
+.Vue-Toastification__toast--error {
+  background-color: #ef4444 !important;
+}
