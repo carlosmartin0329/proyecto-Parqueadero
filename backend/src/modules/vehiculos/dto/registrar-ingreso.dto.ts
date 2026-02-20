@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsEnum } from 'class-validator';
+import { IsString, IsNotEmpty, IsEnum, IsOptional } from 'class-validator';
 import { TipoVehiculo } from '../entities/vehiculo.entity';
 
 export class RegistrarIngresoDto {
@@ -9,6 +9,7 @@ export class RegistrarIngresoDto {
   @IsEnum(TipoVehiculo)
   tipo_vehiculo: TipoVehiculo;
 
+  @IsOptional()
   @IsString()
   observaciones?: string;
 }

@@ -26,13 +26,18 @@ export class AuthService {
     @InjectRepository(Usuario)
     private readonly usuarioRepository: Repository<Usuario>,
     private readonly jwtService: JwtService,
-  ) {}
+  ) { }
 
   // ── LOGIN ──────────────────────────────────────────────────────────────────
   async login(loginDto: LoginDto) {
     const { username, password } = loginDto;
 
-    const usuario = await this.usuarioRepository.findOne({ where: { username } });
+    const usuario = await this.usuarioRepository.findOne({
+      where: [
+        { username: username },
+        { email: username }
+      ]
+    });
     if (!usuario) throw new UnauthorizedException('Credenciales inválidas');
     if (!usuario.activo) throw new UnauthorizedException('Usuario inactivo');
 

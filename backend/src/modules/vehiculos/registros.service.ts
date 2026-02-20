@@ -31,7 +31,7 @@ export class RegistrosService {
     private readonly registroRepository: Repository<Registro>,
     @InjectRepository(Vehiculo)
     private readonly vehiculoRepository: Repository<Vehiculo>,
-  ) {}
+  ) { }
 
   // ==========================================
   // MÓDULO DE INGRESO
@@ -41,69 +41,77 @@ export class RegistrosService {
    * Registrar el ingreso de un vehículo al parqueadero
    */
   async registrarIngreso(dto: RegistrarIngresoDto, usuarioId: number) {
-    const placaUpperCase = dto.placa.toUpperCase();
+    try {
+      const placaUpperCase = dto.placa.toUpperCase();
 
-    // Buscar o crear el vehículo
-    let vehiculo = await this.vehiculoRepository.findOne({
-      where: { placa: placaUpperCase }
-    });
+      // Buscar o crear el vehículo
+      let vehiculo = await this.vehiculoRepository.findOne({
+        where: { placa: placaUpperCase }
+      });
 
-    if (!vehiculo) {
-      vehiculo = this.vehiculoRepository.create({
+      if (!vehiculo) {
+        vehiculo = this.vehiculoRepository.create({
+          placa: placaUpperCase,
+          tipo_vehiculo: dto.tipo_vehiculo,
+          marca: 'N/A',
+          modelo: 'N/A',
+          color: 'N/A',
+        });
+        await this.vehiculoRepository.save(vehiculo);
+      }
+
+      // Verificar si ya tiene un ingreso activo (sin salida)
+      const ingresoActivo = await this.registroRepository.findOne({
+        where: {
+          vehiculo: { id: vehiculo.id },
+          fecha_salida: IsNull()
+        }
+      });
+
+      if (ingresoActivo) {
+        throw new BadRequestException(
+          `El vehículo ${placaUpperCase} ya tiene un ingreso activo`
+        );
+      }
+
+      // Generar número de ticket de forma segura
+      const ultimoRegistro = await this.registroRepository
+        .createQueryBuilder('registro')
+        .orderBy('registro.id', 'DESC')
+        .getOne();
+
+      const siguienteNumero = ultimoRegistro ? ultimoRegistro.id + 1 : 1;
+      const ticketNumero = `T-${String(siguienteNumero).padStart(6, '0')}`;
+
+      // Generar número de puesto (simulado)
+      const tipoPuesto = dto.tipo_vehiculo === 'MOTO' ? 'M' : 'A';
+      const numeroPuesto = Math.floor(Math.random() * 50) + 1;
+      const puestoNumero = `${tipoPuesto}-${String(numeroPuesto).padStart(2, '0')}`;
+
+      // Crear el registro de ingreso
+      const registro = this.registroRepository.create({
+        vehiculo,
+        ticket_numero: ticketNumero,
+        puesto_numero: puestoNumero,
+        fecha_entrada: new Date(),
+        observaciones: dto.observaciones || '',
+      });
+
+      await this.registroRepository.save(registro);
+
+      return {
+        mensaje: 'Ingreso registrado exitosamente',
+        ticket_numero: ticketNumero,
         placa: placaUpperCase,
         tipo_vehiculo: dto.tipo_vehiculo,
-        marca: 'N/A',
-        modelo: 'N/A',
-        color: 'N/A',
-      });
-      await this.vehiculoRepository.save(vehiculo);
+        puesto_numero: puestoNumero,
+        fecha_entrada: registro.fecha_entrada,
+      };
+    } catch (error) {
+      if (error instanceof BadRequestException) throw error;
+      console.error('Error en registrarIngreso:', error);
+      throw error;
     }
-
-    // Verificar si ya tiene un ingreso activo (sin salida)
-    const ingresoActivo = await this.registroRepository.findOne({
-      where: {
-        vehiculo: { id: vehiculo.id },
-        fecha_salida: IsNull()
-      }
-    });
-
-    if (ingresoActivo) {
-      throw new BadRequestException(
-        `El vehículo ${placaUpperCase} ya tiene un ingreso activo`
-      );
-    }
-
-    // Generar número de ticket
-    const ultimoRegistro = await this.registroRepository.findOne({
-      order: { id: 'DESC' }
-    });
-    const siguienteNumero = ultimoRegistro ? ultimoRegistro.id + 1 : 1;
-    const ticketNumero = `T-${String(siguienteNumero).padStart(6, '0')}`;
-
-    // Generar número de puesto (simulado)
-    const tipoPuesto = dto.tipo_vehiculo === 'MOTO' ? 'M' : 'A';
-    const numeroPuesto = Math.floor(Math.random() * 50) + 1;
-    const puestoNumero = `${tipoPuesto}-${String(numeroPuesto).padStart(2, '0')}`;
-
-    // Crear el registro de ingreso
-    const registro = this.registroRepository.create({
-      vehiculo,
-      ticket_numero: ticketNumero,
-      puesto_numero: puestoNumero,
-      fecha_entrada: new Date(),
-      observaciones: dto.observaciones,
-    });
-
-    await this.registroRepository.save(registro);
-
-    return {
-      mensaje: 'Ingreso registrado exitosamente',
-      ticket_numero: ticketNumero,
-      placa: placaUpperCase,
-      tipo_vehiculo: dto.tipo_vehiculo,
-      puesto_numero: puestoNumero,
-      fecha_entrada: registro.fecha_entrada,
-    };
   }
 
   /**
@@ -297,7 +305,7 @@ export class RegistrosService {
     // Actualizar el registro con la salida
     registro.fecha_salida = new Date();
     registro.valor_pagado = dto.valor_pagado || calculo.tarifa.valor_total;
-    
+
     // Guardar
     await this.registroRepository.save(registro);
 

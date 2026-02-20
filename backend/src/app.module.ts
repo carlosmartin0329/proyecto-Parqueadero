@@ -37,17 +37,17 @@ import { ConfiguracionModule } from './modules/configuracion/configuracion.modul
         username: configService.get('DB_USERNAME'),
         password: configService.get('DB_PASSWORD'),
         database: configService.get('DB_DATABASE'),
-        
+
         // Auto-carga de entidades
         entities: [__dirname + '/**/*.entity{.ts,.js}'],
-        
+
         // Solo en desarrollo - sincroniza automáticamente
         // En producción usar migraciones
         synchronize: configService.get('NODE_ENV') === 'development',
-        
+
         // Logging de queries SQL
         logging: configService.get('NODE_ENV') === 'development',
-        
+
         // Zona horaria
         timezone: 'America/Bogota',
       }),
@@ -69,12 +69,4 @@ import { ConfiguracionModule } from './modules/configuracion/configuracion.modul
   providers: [AppService],
 })
 
-@Module({
-  imports: [
-    // ... otros módulos
-    UsuariosModule,
-    ConfiguracionModule,
-  ],
-})
-
-export class AppModule {}
+export class AppModule { }

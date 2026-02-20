@@ -1,16 +1,17 @@
-import { 
-  Controller, 
-  Get, 
-  Post, 
-  Body, 
-  Param, 
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
   Query,
   UseGuards,
-  Request 
+  Request
 } from '@nestjs/common';
 import { RegistrosService } from './registros.service';
 import { RegistrarIngresoDto } from './dto/registrar-ingreso.dto';
 import { RegistrarSalidaDto } from './dto/registrar-salida.dto';
+import { CalcularTarifaDto } from './dto/calcular-tarifa.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 /**
@@ -21,7 +22,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 @Controller('api/registros')
 @UseGuards(JwtAuthGuard)
 export class RegistrosController {
-  constructor(private readonly registrosService: RegistrosService) {}
+  constructor(private readonly registrosService: RegistrosService) { }
 
   /**
    * POST /api/registros/ingreso
@@ -81,5 +82,14 @@ export class RegistrosController {
   @Get('estadisticas/hoy')
   async estadisticasDelDia() {
     return await this.registrosService.estadisticasDelDia();
+  }
+
+  /**
+   * POST /api/registros/calcular-tarifa
+   * Calcular tarifa para un vehículo activo
+   */
+  @Post('calcular-tarifa')
+  async calcularTarifa(@Body() dto: CalcularTarifaDto) {
+    return await this.registrosService.calcularTarifa(dto);
   }
 }

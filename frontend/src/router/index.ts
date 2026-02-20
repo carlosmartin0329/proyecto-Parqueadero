@@ -40,6 +40,11 @@ const router = createRouter({
           component: () => import('@/views/Registros/IngresarVehiculo.vue')
         },
         {
+          path: 'registros/salida',
+          name: 'salida',
+          component: () => import('@/views/Registros/SalidaVehiculo.vue')
+        },
+        {
           path: 'clientes',
           name: 'clientes',
           component: () => import('@/views/Clientes/ClientesList.vue')
@@ -65,7 +70,7 @@ const router = createRouter({
           name: 'configuracion',
           component: () => import('@/views/Configuracion/ConfiguracionView.vue'),
           meta: { requiresAdmin: true }  // Solo administradores
-       }
+        }
       ]
     }
   ]
@@ -73,7 +78,7 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore()
-  
+
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
     next('/login')
   } else if (to.meta.requiresAdmin && authStore.user?.rol !== 'ADMIN') {
